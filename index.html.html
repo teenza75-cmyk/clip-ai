@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7657f6">
+<title>Clip AI — เครื่องมือตัดคลิปสั้น</title>
+<style>
+:root{--purple:#7657f6;--ink:#211d18;--muted:#766f64;--paper:#faf6eb;--line:#e9e2d6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin:6px 0 38px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--purple);color:white;display:grid;place-items:center;font-size:24px}
+.pill{font-size:12px;color:#5d43d7;background:#eee9ff;padding:7px 11px;border-radius:20px;font-weight:700}
+h1{text-align:center;font-size:clamp(34px,8vw,58px);line-height:1.04;letter-spacing:-2px;margin:0 auto 16px;max-width:650px}
+h1 span{color:var(--purple)}.sub{text-align:center;color:var(--muted);font-size:17px;line-height:1.55;max-width:540px;margin:0 auto 28px}
+.panel{background:white;border:1px solid var(--line);border-radius:24px;padding:20px;margin:18px 0;box-shadow:0 8px 24px #33250b0a}
+.label{font-weight:750;margin-bottom:10px;display:block}
+input[type=url]{width:100%;border:1px solid var(--line);border-radius:15px;padding:16px;font-size:16px;background:#fff;color:var(--ink)}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin:9px 2px 0}
+.upload{border:2px dashed #d8d0c4;border-radius:18px;padding:24px 14px;text-align:center;background:#fdfbf6}
+.upload strong{display:block;margin:8px 0 5px}.upload small{color:var(--muted)}
+input[type=file]{display:none}
+.filebtn{display:inline-block;margin-top:12px;background:#eee9ff;color:#5438d2;padding:11px 16px;border-radius:12px;font-weight:700}
+.primary{border:0;background:var(--purple);color:#fff;border-radius:17px;padding:17px 20px;font-size:17px;font-weight:800;width:100%;margin-top:15px;box-shadow:0 10px 22px #7657f633}
+.primary:disabled{opacity:.45;box-shadow:none}
+.secondary{border:1px solid var(--line);background:white;color:var(--ink);border-radius:13px;padding:12px 15px;font-weight:700}
+.status{font-size:14px;color:var(--muted);margin-top:13px;white-space:pre-wrap;line-height:1.5}
+.progress{height:8px;background:#eeeaf5;border-radius:10px;overflow:hidden;margin-top:12px;display:none}
+.progress>div{height:100%;width:0;background:var(--purple);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.clip{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fff;min-width:0}
+.clip b{display:block;font-size:14px}.clip small{color:var(--muted)}
+.clip a{display:inline-block;margin-top:9px;color:#5b40dc;font-weight:700;text-decoration:none;font-size:13px}
+.hidden{display:none!important}
+h2{font-size:21px;margin:0 0 12px}
+.steps{display:grid;gap:12px}.step{display:flex;gap:12px;align-items:flex-start}.num{flex:none;width:29px;height:29px;border-radius:50%;background:#eee9ff;color:#5b40dc;display:grid;place-items:center;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+@media(min-width:600px){main{padding-top:30px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><div class="logo">✂</div>Clip AI</div><div class="pill">ต้นแบบฟรี</div></header>
+<h1>เปลี่ยนวิดีโอยาว<br>ให้เป็น <span>10 คลิปสั้น</span></h1>
+<p class="sub">อัปโหลดวิดีโอที่คุณมีสิทธิ์ใช้งาน แล้วแบ่งเป็นคลิปแนวตั้ง/คลิปสั้นเพื่อเตรียมโพสต์</p>
+
+<section class="panel">
+<label class="label" for="yt">ลิงก์ YouTube (สำหรับขั้นตอนเชื่อมต่อในอนาคต)</label>
+<input id="yt" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<p class="note">ต้นแบบนี้ยังไม่ดาวน์โหลดจาก YouTube โดยตรง กรุณาใช้ไฟล์วิดีโอที่คุณเป็นเจ้าของหรือได้รับอนุญาตให้นำมาใช้</p>
+</section>
+
+<section class="panel">
+<label class="label">เลือกไฟล์วิดีโอจากอุปกรณ์</label>
+<div class="upload">
+<div style="font-size:30px">⬆️</div><strong id="fileName">แตะเพื่อเลือกวิดีโอ</strong>
+<small id="fileInfo">รองรับ MP4, MOV และไฟล์วิดีโอที่เบราว์เซอร์อ่านได้</small>
+<label class="filebtn" for="videoFile">เลือกไฟล์วิดีโอ</label>
+<input id="videoFile" type="file" accept="video/*">
+</div>
+<button class="primary" id="make" disabled>สร้าง 10 คลิป →</button>
+<div class="progress" id="progress"><div id="bar"></div></div>
+<div class="status" id="status" role="status">รอเลือกไฟล์วิดีโอ</div>
+</section>
+
+<section class="panel hidden" id="results">
+<h2>คลิปที่สร้างเสร็จแล้ว</h2>
+<p class="note">แตะดาวน์โหลดใต้แต่ละคลิปเพื่อบันทึกลงเครื่อง</p>
+<div class="grid" id="clipGrid"></div>
+</section>
+
+<section class="panel">
+<h2>วิธีใช้งาน</h2>
+<div class="steps">
+<div class="step"><div class="num">1</div><div><b>เลือกวิดีโอ</b><div class="note">ใช้ไฟล์วิดีโอที่อยู่ใน iPhone หรือคอมพิวเตอร์</div></div></div>
+<div class="step"><div class="num">2</div><div><b>สร้าง 10 คลิป</b><div class="note">ระบบแบ่งวิดีโอเป็น 10 ช่วงความยาวใกล้เคียงกัน และครอปเป็นแนวตั้ง 9:16 (ยังไม่ใช่ AI เลือกช่วงไวรัล)</div></div></div>
+<div class="step"><div class="num">3</div><div><b>ดาวน์โหลด</b><div class="note">บันทึกคลิป MP4 ทีละไฟล์</div></div></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>ฟีเจอร์ในแผนพัฒนาถัดไป</h2>
+<div class="steps">
+<div class="step"><div class="num">AI</div><div><b>เลือกช่วงเด็ดอัตโนมัติ</b><div class="note">วิเคราะห์คำพูดและเนื้อหาแทนการแบ่งเท่า ๆ กัน</div></div></div>
+<div class="step"><div class="num">TH</div><div><b>ซับไตเติลภาษาไทย</b><div class="note">ถอดเสียง ตรวจแก้ และฝังคำบรรยายในคลิป</div></div></div>
+<div class="step"><div class="num">↗</div><div><b>จัดอันดับคลิป</b><div class="note">ให้คะแนนความน่าสนใจจากเนื้อหา ไม่รับประกันยอดวิว</div></div></div>
+</div>
+</section>
+<footer>Clip AI Prototype · ประมวลผลบนเบราว์เซอร์ของคุณ · ไม่อัปโหลดวิดีโอไปยังเซิร์ฟเวอร์นี้</footer>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+let selectedFile=null, ffmpeg=null, ready=false;
+const setStatus=t=>$('status').textContent=t;
+const setProgress=p=>{$('progress').style.display='block';$('bar').style.width=p+'%';};
+$('videoFile').addEventListener('change',e=>{
+ selectedFile=e.target.files?.[0]||null;
+ $('fileName').textContent=selectedFile?selectedFile.name:'แตะเพื่อเลือกวิดีโอ';
+ $('fileInfo').textContent=selectedFile?`${(selectedFile.size/1024/1024).toFixed(1)} MB`:'รองรับ MP4, MOV และไฟล์วิดีโอที่เบราว์เซอร์อ่านได้';
+ $('make').disabled=!selectedFile;
+ setStatus(selectedFile?'พร้อมสร้างคลิป':'รอเลือกไฟล์วิดีโอ');
+});
+async function loadEngine(){
+ if(ffmpeg)return ffmpeg;
+ setStatus('กำลังโหลดเครื่องมือตัดวิดีโอครั้งแรก อาจใช้เวลาสักครู่...');
+ const {FFmpeg}=await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+ const {toBlobURL}=await import('https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js');
+ ffmpeg=new FFmpeg();
+ ffmpeg.on('log',({message})=>{if(message) setStatus(message.slice(-180));});
+ ffmpeg.on('progress',({progress})=>setProgress(Math.max(0,Math.min(99,Math.round(progress*100)))));
+ const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+ await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+ return ffmpeg;
+}
+$('make').addEventListener('click',async()=>{
+ if(!selectedFile)return;
+ const btn=$('make');btn.disabled=true;$('results').classList.add('hidden');$('clipGrid').innerHTML='';
+ try{
+  const engine=await loadEngine();
+  const ext=(selectedFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const input='source.'+ext;
+  await engine.writeFile(input,new Uint8Array(await selectedFile.arrayBuffer()));
+  let duration=0;
+  const video=document.createElement('video');video.preload='metadata';
+  duration=await new Promise((resolve,reject)=>{video.onloadedmetadata=()=>resolve(video.duration);video.onerror=()=>reject(new Error('อ่านระยะเวลาวิดีโอไม่ได้'));video.src=URL.createObjectURL(selectedFile);});
+  URL.revokeObjectURL(video.src);
+  if(!Number.isFinite(duration)||duration<=0)throw new Error('ไม่สามารถอ่านความยาววิดีโอได้');
+  const segment=duration/10;
+  for(let i=0;i<10;i++){
+   setStatus(`กำลังสร้างคลิป ${i+1}/10 ...`);
+   setProgress(Math.round(i*10));
+   const start=(i*segment).toFixed(3), length=(i===9?duration-i*segment:segment).toFixed(3);
+   const out=`clip-${String(i+1).padStart(2,'0')}.mp4`;
+   await engine.exec(['-ss',start,'-i',input,'-t',length,'-vf',"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",' -c:v'.trim(),'libx264','-preset','ultrafast','-crf','25','-c:a','aac','-b:a','128k','-movflags','+faststart',out]);
+   const data=await engine.readFile(out);
+   const blob=new Blob([data.buffer],{type:'video/mp4'});
+   const url=URL.createObjectURL(blob);
+   const card=document.createElement('div');card.className='clip';
+   const title=document.createElement('b');title.textContent=`คลิป ${String(i+1).padStart(2,'0')}`;
+   const small=document.createElement('small');small.textContent=`ช่วง ${(i*segment).toFixed(1)}s – ${Math.min(duration,(i+1)*segment).toFixed(1)}s`;
+   const a=document.createElement('a');a.href=url;a.download=out;a.textContent='↓ ดาวน์โหลด MP4';
+   card.append(title,small,document.createElement('br'),a);$('clipGrid').append(card);
+   await engine.deleteFile(out);
+  }
+  await engine.deleteFile(input);
+  $('results').classList.remove('hidden');setProgress(100);setStatus('เสร็จแล้ว! สร้างครบ 10 คลิป');
+ }catch(err){
+  console.error(err);setStatus('เกิดข้อผิดพลาด: '+(err?.message||String(err))+'\nลองใช้ไฟล์ MP4 ขนาดเล็กลง หรือเปิดผ่าน Safari/Chrome เวอร์ชันล่าสุด');
+ }finally{btn.disabled=false;}
+});
+</script>
+</body></html>
